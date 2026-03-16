@@ -112,6 +112,9 @@ const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxXXXXXXXXXXXXX/exec'
 
 ## ¿Algo no funciona?
 
+esta es la URL donde esta
+//https://docs.google.com/spreadsheets/d/1P3wjZHXqiYIjwOMZnrenfz4JCJeFJz8sKPqe19UM6zo/edit?usp=sharing
+
 - **Error al guardar**: verificá que la URL esté bien pegada y que el acceso sea "Cualquier persona"
 - **Carga vacío**: revisá que el nombre de la hoja en el script (`SHEET_NAME`) coincida exactamente con el nombre de tu pestaña en Google Sheets
 - **Sin conexión**: el HTML funciona igual pero guarda solo en el navegador local hasta que haya conexión
