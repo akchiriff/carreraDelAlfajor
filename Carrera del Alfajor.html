@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrera al Alfajor 🍫</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111118; --surface: #1c1b2e; --card: #232238; --border: #2f2d50;
+    --text: #f0eeff; --muted: #7c7a9a;
+    --purple: #a29bfe; --teal: #00cec9; --yellow: #fdcb6e;
+    --orange: #e17055; --pink: #fd79a8; --green: #00b894; --red: #ff7675; --blue: #74b9ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; min-height: 100vh; }
+
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 1.5rem 1rem 1rem; text-align: center; position: sticky; top: 0; z-index: 10;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', cursive; font-size: clamp(2rem,7vw,3.5rem); letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--yellow), var(--orange), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  header p { color: var(--muted); font-size: .8rem; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+  .tabs { display: flex; justify-content: center; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+  .tab {
+    padding: .4rem 1.1rem; border-radius: 99px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted);
+    font-family: 'Nunito', sans-serif; font-size: .82rem; font-weight: 700; cursor: pointer; transition: all .2s;
+  }
+  .tab.active, .tab:hover { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  input[type=text], input[type=number] {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: .6rem 1rem; color: var(--text); font-family: 'Nunito', sans-serif; font-size: .92rem; outline: none; transition: border-color .2s;
+  }
+  input:focus { border-color: var(--purple); }
+  input::placeholder { color: var(--muted); }
+
+  .btn {
+    padding: .55rem 1.1rem; border-radius: 10px; border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: .85rem;
+    transition: filter .15s, transform .1s; white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.15); }
+  .btn:active { transform: scale(.96); }
+  .btn-purple { background: var(--purple); color: #111; }
+  .btn-green  { background: var(--green);  color: #111; }
+  .btn-yellow { background: var(--yellow); color: #111; }
+  .btn-red    { background: var(--red);    color: #fff; }
+  .btn-blue   { background: var(--blue);   color: #111; }
+  .btn-ghost  { background: var(--border); color: var(--text); }
+  .btn-teal   { background: var(--teal);   color: #111; }
+
+  .config-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.2rem 1.4rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.2rem;
+  }
+  .config-box label { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: 1px; }
+
+  .add-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.1rem 1.4rem; display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.3rem;
+  }
+  .add-box input { flex: 1; min-width: 150px; }
+
+  .slabel { font-size: .72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: .8rem; }
+
+  .players-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .pcard {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 1.1rem 1.2rem; position: relative; transition: box-shadow .2s;
+  }
+  .pcard:hover { box-shadow: 0 6px 24px rgba(162,155,254,.12); }
+  .pcard-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .pcard-name { font-size: 1.1rem; font-weight: 900; }
+  .pcard-rank { font-size: .75rem; color: var(--muted); }
+  .pcard-pts { font-family: 'Bebas Neue', cursive; font-size: 2.5rem; letter-spacing: 2px; color: var(--yellow); line-height: 1; }
+
+  /* Star dots track */
+  .star-track { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0 10px; align-items: center; }
+  .star-dot {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; border: 2px solid var(--border); background: var(--surface);
+    transition: all .25s; flex-shrink: 0; line-height: 1;
+  }
+  .star-dot.filled { background: var(--yellow); border-color: var(--yellow); }
+  .star-dot.extra  { background: var(--purple); border-color: var(--purple); }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; min-height: 20px; margin-bottom: 8px; }
+  .badge { font-size: .68rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; border: 1px solid transparent; }
+  .badge-purple { background: rgba(162,155,254,.18); border-color: var(--purple); color: var(--purple); }
+  .badge-blue   { background: rgba(116,185,255,.18); border-color: var(--blue);   color: var(--blue); }
+  .badge-red    { background: rgba(255,118,117,.18); border-color: var(--red);    color: var(--red); }
+
+  .pcard-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .pcard-actions .btn { font-size: .76rem; padding: .42rem .5rem; }
+
+  .del-btn {
+    position: absolute; top: 8px; right: 8px; background: none; border: none; color: var(--muted);
+    font-size: 1rem; cursor: pointer; opacity: 0; transition: opacity .2s, color .2s; line-height: 1; padding: 2px;
+  }
+  .pcard:hover .del-btn { opacity: 1; }
+  .del-btn:hover { color: var(--red); }
+
+  .empty-state { text-align: center; color: var(--muted); padding: 2.5rem 1rem; border: 1px dashed var(--border); border-radius: 16px; margin-bottom: 1.5rem; font-size: .9rem; }
+  .empty-state big { display: block; font-size: 2.5rem; margin-bottom: .5rem; }
+
+  .scards-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap: .8rem; }
+  .scard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; }
+  .scard-icon { font-size: 1.7rem; margin-bottom: 4px; }
+  .scard-name { font-size: .95rem; font-weight: 900; margin-bottom: 3px; }
+  .scard-desc { font-size: .75rem; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+  .scard-targets { display: flex; flex-wrap: wrap; gap: 4px; }
+  .scard-targets .btn { font-size: .72rem; padding: .28rem .7rem; }
+
+  .ranking-table { width: 100%; border-collapse: collapse; }
+  .ranking-table th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); padding: .5rem .8rem; border-bottom: 1px solid var(--border); }
+  .ranking-table td { padding: .7rem .8rem; border-bottom: 1px solid var(--border); font-size: .9rem; }
+  .ranking-table tr:last-child td { border-bottom: none; }
+  .rank-pts { font-family: 'Bebas Neue', cursive; font-size: 1.5rem; color: var(--yellow); letter-spacing: 1px; }
+
+  .log-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; }
+  .log-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+  .log-item { font-size: .8rem; padding: 5px 10px; background: var(--card); border-radius: 8px; border-left: 3px solid var(--border); color: var(--muted); }
+  .log-item.pos  { border-left-color: var(--green);  color: #80ffd8; }
+  .log-item.neg  { border-left-color: var(--red);    color: #ffb3b3; }
+  .log-item.card { border-left-color: var(--purple); color: #c9c5ff; }
+  .log-time { opacity: .5; margin-right: 6px; font-size: .73rem; }
+
+  #winnerOverlay {
+    display: none; position: fixed; inset: 0; background: rgba(8,7,18,.96);
+    z-index: 100; align-items: center; justify-content: center;
+    flex-direction: column; gap: 1rem; text-align: center; padding: 2rem;
+  }
+  #winnerOverlay.show { display: flex; }
+  .winner-emoji { font-size: 5rem; animation: bounce .5s ease infinite alternate; }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-14px)} }
+  .winner-title {
+    font-family: 'Bebas Neue', cursive; font-size: clamp(2.5rem,10vw,5rem); letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .winner-name { font-size: clamp(1.5rem,5vw,2.2rem); font-weight: 900; color: var(--teal); }
+  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+
+  #toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: .75rem 1.2rem; font-size: .87rem; font-weight: 700; color: var(--text);
+    z-index: 200; transform: translateY(80px); opacity: 0; transition: transform .3s, opacity .3s; max-width: 280px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+<div id="toast"></div>
+
+<div id="winnerOverlay">
+  <div class="winner-emoji">🏆</div>
+  <div class="winner-title">¡¡Ganó el alfajor!!</div>
+  <div class="winner-name" id="winnerName"></div>
+  <p style="color:var(--muted);font-size:.9rem">Merecidísimo, crack total 🧉</p>
+  <button class="btn btn-teal" onclick="closeWinner()" style="margin-top:.8rem;font-size:1rem;padding:.8rem 2rem">🎉 Nueva partida</button>
+</div>
+
+<header>
+  <h1>🍫 Carrera al Alfajor</h1>
+  <p>El primero en llegar a la meta gana</p>
+  <div id="syncStatus" style="font-size:.75rem;margin-top:4px;letter-spacing:1px;min-height:16px;"></div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('tablero',this)">🏠 Tablero</button>
+    <button class="tab" onclick="showTab('cartas',this)">🃏 Cartas</button>
+    <button class="tab" onclick="showTab('ranking',this)">🏆 Ranking</button>
+    <button class="tab" onclick="showTab('historial',this)">📜 Historial</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="section active" id="tab-tablero">
+    <div class="config-box">
+      <label>🏆 Meta para ganar:</label>
+      <input type="number" id="goalInput" value="10" min="3" max="50" style="width:80px" onchange="updateGoal()">
+      <span style="color:var(--muted);font-size:.85rem">puntos &nbsp;·&nbsp; compartir tablero en daily = <strong style="color:var(--yellow)">+1 pto</strong></span>
+      <button class="btn btn-ghost" style="margin-left:auto;font-size:.8rem;padding:.4rem .9rem" onclick="load()">🔄 Sincronizar</button>
+    </div>
+    <div class="add-box">
+      <span style="font-size:1.2rem">👤</span>
+      <input type="text" id="newPlayerName" placeholder="Nombre del integrante..." maxlength="25"
+             onkeydown="if(event.key==='Enter') addPlayer()">
+      <button class="btn btn-purple" onclick="addPlayer()">+ Agregar</button>
+    </div>
+    <div class="slabel">👥 El equipo</div>
+    <div id="playersGrid"></div>
+  </div>
+
+  <div class="section" id="tab-cartas">
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:1rem;line-height:1.6">
+      Pequeños bonus y sabotajes. Con meta chica, cada punto cuenta — las cartas mueven la aguja sin romper el juego.
+    </p>
+    <div class="scards-grid" id="cardsGrid"></div>
+  </div>
+
+  <div class="section" id="tab-ranking">
+    <div id="rankingContent"></div>
+  </div>
+
+  <div class="section" id="tab-historial">
+    <div class="log-header">
+      <div class="slabel" style="margin-bottom:0">📜 Historial</div>
+      <button class="btn btn-ghost" style="font-size:.75rem;padding:.3rem .8rem" onclick="clearLog()">Limpiar</button>
+    </div>
+    <div class="log-list" id="logList"></div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  CONFIGURACIÓN GOOGLE SHEETS
+//  Pegá tu URL del Apps Script aquí abajo 👇
+// ══════════════════════════════════════════════
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbymTqdenAb-SZAdfFRJp3CYb1Lj7TRNEvB70_69tM9zb-PWOlBIl0ur8GlImVZpqSXy/exec';
+
+let S = { players: [], goal: 10, log: [], nextId: 1 };
+let isSyncing = false;
+
+function showSyncStatus(msg, color='var(--muted)') {
+  const el = document.getElementById('syncStatus');
+  if (el) { el.textContent = msg; el.style.color = color; }
+}
+
+async function save() {
+  if (!SHEET_URL || SHEET_URL === 'TU_URL_AQUI') {
+    // fallback a localStorage si no está configurado
+    try { localStorage.setItem('alfajor_v3', JSON.stringify(S)); } catch(e){}
+    return;
+  }
+  isSyncing = true;
+  showSyncStatus('💾 Guardando...', 'var(--yellow)');
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save', data: S })
+    });
+    showSyncStatus('✅ Guardado', 'var(--green)');
+    setTimeout(() => showSyncStatus(''), 2000);
+  } catch(e) {
+    showSyncStatus('⚠️ Error al guardar', 'var(--red)');
+  }
+  isSyncing = false;
+}
+
+async function load() {
+  if (!SHEET_URL || SHEET_URL === 'TU_URL_AQUI') {
+    try { const d = localStorage.getItem('alfajor_v3'); if(d) S = JSON.parse(d); } catch(e){}
+    document.getElementById('goalInput').value = S.goal;
+    showSyncStatus('⚠️ Sin Google Sheets — guardando solo en este navegador', 'var(--orange)');
+    return;
+  }
+  showSyncStatus('🔄 Cargando datos...', 'var(--blue)');
+  try {
+    const res = await fetch(SHEET_URL + '?action=load');
+    const json = await res.json();
+    if (json && json.players) S = json;
+    showSyncStatus('✅ Sincronizado', 'var(--green)');
+    setTimeout(() => showSyncStatus(''), 2000);
+  } catch(e) {
+    showSyncStatus('⚠️ No se pudo conectar con Google Sheets', 'var(--orange)');
+  }
+  document.getElementById('goalInput').value = S.goal;
+  renderAll();
+}
+
+// ── CARTAS ──
+// Balanceadas para meta pequeña (ej. 10 pts). Acciones diarias = 1 pto.
+// Las cartas de la v1 (x2, Racha, Alfajor 3 Pisos) adaptadas a escala chica.
+const CARDS = [
+  {
+    // De v1: el siguiente punto vale el doble → con meta chica = +1 extra
+    id:'x2', icon:'⚡', name:'Multiplicador x2',
+    desc:'El siguiente punto que gane esta persona vale el doble (+2 en vez de +1).',
+    color:'var(--purple)',
+    apply(p) { p.nextBonus=1; addLog(`⚡ Multiplicador x2 activado para ${p.name}!`,'card'); toast(`⚡ x2 para ${p.name}!`); save(); renderAll(); }
+  },
+  {
+    // De v1: escudo corte de luz
+    id:'shield', icon:'🛡️', name:'Escudo Corte de Luz',
+    desc:'Protege de perder puntos una sola vez.',
+    color:'var(--blue)',
+    apply(p) { p.shield=true; addLog(`🛡️ ${p.name} tiene escudo!`,'card'); toast(`🛡️ Escudo para ${p.name}!`); save(); renderAll(); }
+  },
+  {
+    // De v1: en racha → adaptado: +1 bonus por las próximas 3 acciones positivas
+    id:'racha', icon:'🔥', name:'En Racha',
+    desc:'+1 punto bonus en cada una de las próximas 3 acciones positivas.',
+    color:'var(--orange)',
+    apply(p) { p.racha=3; addLog(`🔥 ${p.name} está en racha! (+1 bonus x3 acciones)`,'card'); toast(`🔥 ${p.name} en racha!`); save(); renderAll(); }
+  },
+  {
+    id:'ruleta', icon:'🎲', name:'Ruleta del Mate',
+    desc:'50% de ganar +1 pto, 50% de perder 1 pto. ¡Suerte!',
+    color:'var(--teal)',
+    apply(p) { const r=Math.random()<.5?1:-1; applyPts(p,r,`🎲 Ruleta (${r>0?'+1':'-1'})`); toast(`🎲 ${p.name}: ${r>0?'+1 🎉':'-1 😬'}`); }
+  },
+  {
+    id:'robo', icon:'😈', name:'Robo Descarado',
+    desc:'Roba 1 punto de otro jugador y te lo suma a vos.',
+    color:'var(--pink)', needsTwo:true,
+    apply(src,tgt) {
+      if(tgt.pts<=0){ toast(`${tgt.name} no tiene puntos!`); return; }
+      tgt.pts=Math.max(0,tgt.pts-1); src.pts+=1;
+      addLog(`😈 ${src.name} robó 1 pt a ${tgt.name}!`,'neg');
+      toast(`😈 ${src.name} robó 1 pt!`);
+      checkWin(src); save(); renderAll();
+    }
+  },
+  {
+    id:'freeze', icon:'🧊', name:'Mate Frío',
+    desc:'Otro jugador no puede sumar puntos por 2 turnos seguidos.',
+    color:'var(--blue)', needsTwo:true,
+    apply(src,tgt) { tgt.frozen=2; addLog(`🧊 ${tgt.name} congelado por ${src.name}!`,'card'); toast(`🧊 ${tgt.name} congelado 2 turnos!`); save(); renderAll(); }
+  },
+];
+
+function playerGoal(p) { return p.goalOverride || S.goal; }
+
+function applyPts(p, raw, reason) {
+  if(raw>0 && p.frozen>0){ p.frozen--; addLog(`🧊 ${p.name} congelado! (${p.frozen} restantes)`,'card'); toast(`🧊 ${p.name} congelado!`); save(); renderAll(); return; }
+  let pts=raw;
+  if(pts<0 && p.shield){ p.shield=false; addLog(`🛡️ ${p.name} bloqueó con escudo!`,'card'); toast(`🛡️ Escudo bloqueó!`); save(); renderAll(); return; }
+  if(pts>0 && (p.nextBonus||0)>0){ pts+=p.nextBonus; addLog(`⚡ Multiplicador x2: doble pts!`,'card'); p.nextBonus=0; }
+  if(pts>0 && (p.racha||0)>0){ pts+=1; p.racha--; addLog(`🔥 Bonus de racha +1! (${p.racha} restantes)`,'card'); }
+  p.pts=Math.max(0,p.pts+pts);
+  const goal=playerGoal(p);
+  addLog(`${reason}: ${pts>=0?'+':''}${pts} pt${Math.abs(pts)!==1?'s':''} → ${p.name} (${p.pts}/${goal})`, pts>=0?'pos':'neg');
+  checkWin(p); save(); renderAll();
+}
+
+function checkWin(p) { if(p.pts>=playerGoal(p)){ renderAll(); showWinner(p.name); } }
+function givePoints(id,pts,reason){ const p=S.players.find(p=>p.id===id); if(p) applyPts(p,pts,reason); }
+
+const AVATARS=['🧉','🐄','⚽','🌿','🎸','🦁','🌟','🦊','🦅','🌮','🎯','🐧','🐺','🦄','🍕'];
+
+function addPlayer(){
+  const input=document.getElementById('newPlayerName');
+  const name=input.value.trim();
+  if(!name) return;
+  if(S.players.find(p=>p.name.toLowerCase()===name.toLowerCase())){ toast('⚠️ Ya existe!'); return; }
+  S.players.push({ id:S.nextId++, name, pts:0, shield:false, frozen:0, nextBonus:0, avatar:AVATARS[Math.floor(Math.random()*AVATARS.length)] });
+  input.value='';
+  addLog(`👤 ${name} se unió al equipo`,'pos');
+  save(); renderAll();
+}
+
+function removePlayer(id){
+  const p=S.players.find(p=>p.id===id);
+  if(!p||!confirm(`¿Eliminar a ${p.name}?`)) return;
+  S.players=S.players.filter(p=>p.id!==id);
+  save(); renderAll();
+}
+
+function updateGoal(){ const v=parseInt(document.getElementById('goalInput').value); if(v>=3){ S.goal=v; save(); renderAll(); } }
+
+function showWinner(name){ document.getElementById('winnerName').textContent=name; document.getElementById('winnerOverlay').classList.add('show'); launchConfetti(); }
+function closeWinner(){
+  document.getElementById('winnerOverlay').classList.remove('show');
+  if(confirm('¿Resetear puntos para nueva partida?')){
+    S.players.forEach(p=>{p.pts=0;p.shield=false;p.frozen=0;p.nextBonus=0;p.racha=0;p.goalMinus=0;p.goalOverride=0;});
+    S.log=[]; addLog('🎉 ¡Nueva partida!','pos'); save(); renderAll();
+  }
+}
+
+function launchConfetti(){
+  const canvas=document.getElementById('confettiCanvas'), ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const colors=['#a29bfe','#fdcb6e','#55efc4','#fd79a8','#74b9ff','#e17055'];
+  const pieces=Array.from({length:90},()=>({ x:Math.random()*canvas.width, y:Math.random()*canvas.height-canvas.height, r:Math.random()*8+3, c:colors[Math.floor(Math.random()*colors.length)], vy:Math.random()*3+1.5, vx:(Math.random()-.5)*2.5, rot:Math.random()*360, rv:(Math.random()-.5)*6 }));
+  let f=0;
+  (function draw(){ ctx.clearRect(0,0,canvas.width,canvas.height); pieces.forEach(p=>{ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);ctx.restore();p.y+=p.vy;p.x+=p.vx;p.rot+=p.rv; }); if(++f<200) requestAnimationFrame(draw); else ctx.clearRect(0,0,canvas.width,canvas.height); })();
+}
+
+function addLog(msg,type=''){ const t=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}); S.log.unshift({msg,type,t}); if(S.log.length>80) S.log.pop(); }
+function clearLog(){ S.log=[]; save(); renderLog(); }
+
+function showTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='cartas') renderCards();
+  if(id==='ranking') renderRanking();
+  if(id==='historial') renderLog();
+}
+
+const RANK_ICONS=['🥇','🥈','🥉'];
+
+function renderPlayers(){
+  const grid=document.getElementById('playersGrid');
+  if(S.players.length===0){ grid.innerHTML=`<div class="empty-state"><big>🧉</big>Agregá los integrantes para empezar</div>`; return; }
+  const sorted=[...S.players].sort((a,b)=>b.pts-a.pts);
+  grid.className='players-grid';
+  grid.innerHTML=sorted.map((p,rank)=>{
+    // Build dot track — max 20 visible dots to avoid overflow
+    const goal=playerGoal(p);
+    const show=Math.min(goal,20);
+    const dots=Array.from({length:show},(_,i)=>{
+      const filled=i<p.pts;
+      const extra=filled&&i>=S.goal;
+      return `<div class="star-dot${filled?' filled':''}${extra?' extra':''}">⭐</div>`;
+    }).join('');
+    const more=goal>20?`<span style="font-size:.72rem;color:var(--muted)">+${goal-20} más</span>`:'';
+    const badges=[];
+    if(p.nextBonus>0) badges.push(`<span class="badge badge-purple">⚡ x2</span>`);
+    if(p.shield)      badges.push(`<span class="badge badge-blue">🛡️ Escudo</span>`);
+    if(p.racha>0)     badges.push(`<span class="badge badge-orange">🔥 Racha x${p.racha}</span>`);
+    if(p.frozen>0)    badges.push(`<span class="badge badge-red">🧊 Congelado x${p.frozen}</span>`);
+    if(p.goalOverride) badges.push(`<span class="badge badge-yellow">🍫 Meta: ${p.goalOverride} pts</span>`);
+    const ri=RANK_ICONS[rank]||`${rank+1}°`;
+    return `
+    <div class="pcard">
+      <button class="del-btn" onclick="removePlayer(${p.id})">✕</button>
+      <div class="pcard-head">
+        <span class="pcard-name">${p.avatar} ${p.name}</span>
+        <span class="pcard-rank">${ri}</span>
+      </div>
+      <div class="pcard-pts">${p.pts} <span style="font-size:1.1rem;color:var(--muted)">/ ${goal}</span></div>
+      <div class="star-track">${dots}${more}</div>
+      <div class="badges">${badges.join('')||'<span style="color:var(--muted);font-size:.72rem">Sin cartas activas</span>'}</div>
+      <div class="pcard-actions">
+        <button class="btn btn-green" onclick="givePoints(${p.id},1,'📋 Compartió el tablero')">📋 +1 Tablero</button>
+        <button class="btn btn-blue"  onclick="givePoints(${p.id},1,'🗣️ Aportó en daily')">🗣️ +1 Daily</button>
+        <button class="btn btn-yellow" onclick="givePoints(${p.id},1,'⭐ MVP del día')">⭐ +1 MVP</button>
+        <button class="btn btn-red"   onclick="givePoints(${p.id},-1,'💀 No compartió')">💀 -1 No compartió</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCards(){
+  const grid=document.getElementById('cardsGrid');
+  if(S.players.length===0){ grid.innerHTML=`<div class="empty-state"><big>🃏</big>Primero agregá jugadores</div>`; return; }
+  grid.innerHTML=CARDS.map(card=>{
+    let targets='';
+    if(card.needsTwo){
+      targets=S.players.map(src=>S.players.filter(t=>t.id!==src.id).map(tgt=>`<button class="btn btn-ghost" onclick="applyCard('${card.id}',${src.id},${tgt.id})">${src.avatar}→${tgt.avatar} ${tgt.name}</button>`).join('')).join('');
+    } else {
+      targets=S.players.map(p=>`<button class="btn btn-ghost" onclick="applyCard('${card.id}',${p.id})">${p.avatar} ${p.name}</button>`).join('');
+    }
+    return `<div class="scard" style="border-color:${card.color}44">
+      <div class="scard-icon">${card.icon}</div>
+      <div class="scard-name" style="color:${card.color}">${card.name}</div>
+      <div class="scard-desc">${card.desc}</div>
+      <div class="scard-targets">${targets}</div>
+    </div>`;
+  }).join('');
+}
+
+function applyCard(cardId,srcId,tgtId){
+  const card=CARDS.find(c=>c.id===cardId), src=S.players.find(p=>p.id===srcId), tgt=tgtId!==undefined?S.players.find(p=>p.id===tgtId):null;
+  if(!card||!src) return;
+  if(card.needsTwo&&tgt) card.apply(src,tgt); else if(!card.needsTwo) card.apply(src);
+}
+
+function renderRanking(){
+  const el=document.getElementById('rankingContent');
+  if(S.players.length===0){ el.innerHTML=`<div class="empty-state"><big>🏆</big>Sin jugadores aún</div>`; return; }
+  const sorted=[...S.players].sort((a,b)=>b.pts-a.pts);
+  el.innerHTML=`<table class="ranking-table"><thead><tr><th>#</th><th>Jugador</th><th>Puntos</th><th>Faltan</th></tr></thead><tbody>${sorted.map((p,i)=>`<tr><td>${RANK_ICONS[i]||i+1}</td><td>${p.avatar} <strong>${p.name}</strong></td><td><span class="rank-pts">${p.pts}</span> / ${S.goal}</td><td style="color:var(--muted)">${Math.max(0,S.goal-p.pts)} pts</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderLog(){
+  const list=document.getElementById('logList');
+  if(S.log.length===0){ list.innerHTML=`<div style="color:var(--muted);text-align:center;padding:1.5rem;font-size:.85rem">Sin registros todavía...</div>`; return; }
+  list.innerHTML=S.log.map(l=>`<div class="log-item ${l.type}"><span class="log-time">${l.t}</span>${l.msg}</div>`).join('');
+}
+
+function renderAll(){
+  renderPlayers();
+  const active=document.querySelector('.section.active');
+  if(active?.id==='tab-cartas') renderCards();
+  if(active?.id==='tab-ranking') renderRanking();
+  if(active?.id==='tab-historial') renderLog();
+}
+
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2600); }
+
+load();
+</script>
+</body>
+</html>
